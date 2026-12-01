@@ -15,8 +15,8 @@
               "state": {
                 "file": "Excalidraw/DEZEMBRO.md"
               },
-              "icon": "lucide-ghost",
-              "title": "excalidraw"
+              "icon": "excalidraw-icon",
+              "title": "DEZEMBRO"
             }
           },
           {
@@ -32,21 +32,9 @@
               "icon": "lucide-file",
               "title": "ORG"
             }
-          },
-          {
-            "id": "db5c442b2b9faa74",
-            "type": "leaf",
-            "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "Excalidraw/CORREÇÕES TCC.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "CORREÇÕES TCC"
-            }
           }
         ],
-        "currentTab": 2
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -217,33 +205,33 @@
       "omnisearch:Omnisearch": false
     }
   },
-  "active": "e5b08777fb76a228",
+  "active": "6161ee9c107eed72",
   "lastOpenFiles": [
-    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
-    "Excalidraw/DEZEMBRO.md",
-    "Excalidraw/PODER.md",
-    "FONOLOGIA.md",
-    "PERCENTUAL.md",
     "Excalidraw/CORREÇÕES TCC.md",
+    "gitkraken.svg",
+    "Visual_Studio_Code_1.35_icon.svg.webp",
+    "Pinterest-logo.png",
+    "Pasted image 20261130110220.png",
+    "Pasted image 20261130105614.png",
+    "Google_Sheets_icon_(2026).svg.webp",
+    "Google_Gemini_icon_2025.svg.webp",
+    "Google_AI_Studio_icon_(May_2026).svg.webp",
+    "Claude_Code_loGO.png",
+    "Adobe_InDesign_CC_icon.svg.webp",
+    "Excalidraw/DEZEMBRO.md",
     "ORG.md",
-    "Pasted image 20261130170956.png",
     "Excalidraw/PER - Protocolo Emergencial.md",
     "Excalidraw/JUIZADO DO TORCEDOR.md",
     "Excalidraw/ESTUDOS CONCURSO.md",
-    "IMAGENS/Visual_Studio_Code_1.35_icon.svg.webp",
-    "IMAGENS/Pinterest-logo.png",
-    "IMAGENS/Pasted image 20261130105614.png",
-    "IMAGENS/gitkraken.svg",
-    "IMAGENS/Claude_Code_loGO.png",
-    "IMAGENS/2023_Obsidian_logo.svg.webp",
-    "IMAGENS/Pasted image 20261130162948.png",
-    "IMAGENS/Pasted image 20261130162938.png",
+    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
     "Sem título.md",
     "SEGREDOS.md",
-    "IMAGENS/Pasted image 20261130110220.png",
+    "PERCENTUAL.md",
     "MAIN.md",
     "Introdução.md",
     "BIG FIVE.md",
+    "Excalidraw/PODER.md",
+    "FONOLOGIA.md",
     "Excalidraw/ROTINA.md",
     "Excalidraw/SKILLTREE.md",
     "Excalidraw/TELAS APP.md",
