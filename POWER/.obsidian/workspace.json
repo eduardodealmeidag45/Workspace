@@ -4,37 +4,20 @@
     "type": "split",
     "children": [
       {
-        "id": "ecfc8c2bb9f3e83d",
+        "id": "76a4fdf0ca41b06c",
         "type": "tabs",
         "children": [
           {
-            "id": "1d16ff364e944e36",
+            "id": "9d4143da06445873",
             "type": "leaf",
             "state": {
-              "type": "excalidraw",
-              "state": {
-                "file": "Excalidraw/DEZEMBRO.md"
-              },
-              "icon": "excalidraw-icon",
-              "title": "DEZEMBRO"
-            }
-          },
-          {
-            "id": "6161ee9c107eed72",
-            "type": "leaf",
-            "state": {
-              "type": "markdown",
-              "state": {
-                "file": "ORG.md",
-                "mode": "source",
-                "source": false
-              },
+              "type": "empty",
+              "state": {},
               "icon": "lucide-file",
-              "title": "ORG"
+              "title": "Nova aba"
             }
           }
-        ],
-        "currentTab": 1
+        ]
       }
     ],
     "direction": "vertical"
@@ -205,36 +188,41 @@
       "omnisearch:Omnisearch": false
     }
   },
-  "active": "6161ee9c107eed72",
+  "active": "9d4143da06445873",
   "lastOpenFiles": [
-    "Excalidraw/CORREÇÕES TCC.md",
-    "gitkraken.svg",
-    "Visual_Studio_Code_1.35_icon.svg.webp",
-    "Pinterest-logo.png",
-    "Pasted image 20261130110220.png",
-    "Pasted image 20261130105614.png",
-    "Google_Sheets_icon_(2026).svg.webp",
-    "Google_Gemini_icon_2025.svg.webp",
-    "Google_AI_Studio_icon_(May_2026).svg.webp",
-    "Claude_Code_loGO.png",
-    "Adobe_InDesign_CC_icon.svg.webp",
     "Excalidraw/DEZEMBRO.md",
+    "PERCENTUAL.md",
+    "ababa.md",
+    "Excalidraw/TELAS APP.md",
+    "Comandos React.md",
+    "Excalidraw/REACT.md",
+    "Pasted image 20261201180514.png",
+    "Pasted image 20261201180449.png",
+    "Pasted image 20261201180424.png",
+    "Pasted image 20261201180356.png",
+    "Pasted image 20261201180329.png",
+    "Pasted image 20261201180156.png",
+    "Pasted image 20261201180111.png",
+    "Pasted image 20261201170149.png",
+    "Pasted image 20261201170122.png",
+    "Pasted image 20261201165021.png",
+    "BIG FIVE.md",
+    "FONOLOGIA.md",
+    "MAIN.md",
+    "Introdução.md",
+    "Excalidraw/PODER.md",
+    "Excalidraw/REFERENCIAS JETGE.md",
+    "Excalidraw/HISTÓRIA CONSPIRAÇÃO.md",
+    "Excalidraw/CORREÇÕES TCC.md",
+    "Excalidraw/ESTUDOS CONCURSO.md",
+    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
+    "SEGREDOS.md",
+    "IMAGENS/REFERENCIAS JUIZADO DO TORCEDOR",
     "ORG.md",
     "Excalidraw/PER - Protocolo Emergencial.md",
     "Excalidraw/JUIZADO DO TORCEDOR.md",
-    "Excalidraw/ESTUDOS CONCURSO.md",
-    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
-    "Sem título.md",
-    "SEGREDOS.md",
-    "PERCENTUAL.md",
-    "MAIN.md",
-    "Introdução.md",
-    "BIG FIVE.md",
-    "Excalidraw/PODER.md",
-    "FONOLOGIA.md",
     "Excalidraw/ROTINA.md",
     "Excalidraw/SKILLTREE.md",
-    "Excalidraw/TELAS APP.md",
     "IMAGENS",
     "MAIN 1.md",
     "Bem-vindo.md",
