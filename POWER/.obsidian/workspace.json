@@ -15,8 +15,8 @@
               "state": {
                 "file": "Excalidraw/DEZEMBRO.md"
               },
-              "icon": "excalidraw-icon",
-              "title": "DEZEMBRO"
+              "icon": "lucide-ghost",
+              "title": "excalidraw"
             }
           },
           {
@@ -32,9 +32,21 @@
               "icon": "lucide-file",
               "title": "ORG"
             }
+          },
+          {
+            "id": "db5c442b2b9faa74",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "Excalidraw/CORREÇÕES TCC.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "CORREÇÕES TCC"
+            }
           }
         ],
-        "currentTab": 1
+        "currentTab": 2
       }
     ],
     "direction": "vertical"
@@ -205,15 +217,19 @@
       "omnisearch:Omnisearch": false
     }
   },
-  "active": "6161ee9c107eed72",
+  "active": "e5b08777fb76a228",
   "lastOpenFiles": [
+    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
     "Excalidraw/DEZEMBRO.md",
-    "Pasted image 20261130170956.png",
+    "Excalidraw/PODER.md",
+    "FONOLOGIA.md",
+    "PERCENTUAL.md",
+    "Excalidraw/CORREÇÕES TCC.md",
     "ORG.md",
+    "Pasted image 20261130170956.png",
     "Excalidraw/PER - Protocolo Emergencial.md",
     "Excalidraw/JUIZADO DO TORCEDOR.md",
     "Excalidraw/ESTUDOS CONCURSO.md",
-    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
     "IMAGENS/Visual_Studio_Code_1.35_icon.svg.webp",
     "IMAGENS/Pinterest-logo.png",
     "IMAGENS/Pasted image 20261130105614.png",
@@ -224,13 +240,10 @@
     "IMAGENS/Pasted image 20261130162938.png",
     "Sem título.md",
     "SEGREDOS.md",
-    "PERCENTUAL.md",
     "IMAGENS/Pasted image 20261130110220.png",
     "MAIN.md",
     "Introdução.md",
     "BIG FIVE.md",
-    "Excalidraw/PODER.md",
-    "FONOLOGIA.md",
     "Excalidraw/ROTINA.md",
     "Excalidraw/SKILLTREE.md",
     "Excalidraw/TELAS APP.md",
