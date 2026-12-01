@@ -8,13 +8,15 @@
         "type": "tabs",
         "children": [
           {
-            "id": "9d4143da06445873",
+            "id": "e225a360ae5069d1",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "Nova aba"
+              "type": "excalidraw",
+              "state": {
+                "file": "Excalidraw/DEZEMBRO.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "DEZEMBRO"
             }
           }
         ]
@@ -188,41 +190,81 @@
       "omnisearch:Omnisearch": false
     }
   },
-  "active": "9d4143da06445873",
+  "floating": {
+    "id": "4df318fc0e9ef369",
+    "type": "floating",
+    "children": [
+      {
+        "id": "879cc7292bc929f3",
+        "type": "window",
+        "children": [
+          {
+            "id": "b7dccca08fb4ae73",
+            "type": "tabs",
+            "children": [
+              {
+                "id": "9d4143da06445873",
+                "type": "leaf",
+                "state": {
+                  "type": "markdown",
+                  "state": {
+                    "file": "ORG.md",
+                    "mode": "source",
+                    "source": false
+                  },
+                  "icon": "lucide-file",
+                  "title": "ORG"
+                }
+              }
+            ]
+          }
+        ],
+        "direction": "vertical",
+        "x": 452,
+        "y": 21,
+        "width": 1576,
+        "height": 992,
+        "maximize": true,
+        "zoom": 0
+      }
+    ]
+  },
+  "active": "e225a360ae5069d1",
   "lastOpenFiles": [
+    "IMAGENS/Pasted image 20261201180514.png",
     "Excalidraw/DEZEMBRO.md",
-    "PERCENTUAL.md",
-    "ababa.md",
+    "ORG.md",
+    "Excalidraw/HISTÓRIA CONSPIRAÇÃO.md",
+    "Excalidraw/ESTUDOS CONCURSO.md",
+    "Excalidraw/REFERENCIAS JETGE.md",
     "Excalidraw/TELAS APP.md",
-    "Comandos React.md",
+    "Excalidraw/SKILLTREE.md",
+    "Excalidraw/ROTINA.md",
     "Excalidraw/REACT.md",
-    "Pasted image 20261201180514.png",
-    "Pasted image 20261201180449.png",
-    "Pasted image 20261201180424.png",
-    "Pasted image 20261201180356.png",
-    "Pasted image 20261201180329.png",
-    "Pasted image 20261201180156.png",
-    "Pasted image 20261201180111.png",
-    "Pasted image 20261201170149.png",
-    "Pasted image 20261201170122.png",
-    "Pasted image 20261201165021.png",
-    "BIG FIVE.md",
+    "Excalidraw/PODER.md",
     "FONOLOGIA.md",
+    "Excalidraw/ORG.md",
     "MAIN.md",
     "Introdução.md",
-    "Excalidraw/PODER.md",
-    "Excalidraw/REFERENCIAS JETGE.md",
-    "Excalidraw/HISTÓRIA CONSPIRAÇÃO.md",
+    "Comandos React.md",
+    "PERCENTUAL.md",
+    "ababa.md",
+    "IMAGENS/Pasted image 20261201180449.png",
+    "IMAGENS/Pasted image 20261201180424.png",
+    "IMAGENS/Pasted image 20261201180356.png",
+    "IMAGENS/Pasted image 20261201180329.png",
+    "IMAGENS/Pasted image 20261201180156.png",
+    "IMAGENS/Pasted image 20261201180111.png",
+    "IMAGENS/Pasted image 20261201170149.png",
+    "IMAGENS/Pasted image 20261201170122.png",
+    "IMAGENS/Pasted image 20261201165021.png",
+    "BIG FIVE.md",
     "Excalidraw/CORREÇÕES TCC.md",
-    "Excalidraw/ESTUDOS CONCURSO.md",
     "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
     "SEGREDOS.md",
     "IMAGENS/REFERENCIAS JUIZADO DO TORCEDOR",
-    "ORG.md",
     "Excalidraw/PER - Protocolo Emergencial.md",
     "Excalidraw/JUIZADO DO TORCEDOR.md",
-    "Excalidraw/ROTINA.md",
-    "Excalidraw/SKILLTREE.md",
     "IMAGENS",
     "MAIN 1.md",
     "Bem-vindo.md",
