@@ -1,3 +1,4 @@
+####
 Vamos organizar. A organização parte do pressuposto de que em algum momento a reunião dessas informações precisa fazer sentido. 
 
 > Por exemplo, um calendário é uma organização, partindo do pressuposto de que observar suas atividades em um painel de data ordenado de cima para baixo e da esquerda para a direita com intervalos claros de 7 dias e quadros de um mês é uma informação fácil de digerir. O calendário segue uma lógica de como aprendemos a contar os dias.
@@ -23,7 +24,7 @@ Como vou encontrar esses elementos daqui a 6 meses, 1 ano? A árvore do Obsidian
 ##### Tags
 
 **TO DO:** Arquivos de monitoramento diário, que requerem supervisão assim que entrar.
-
+#### Ordem de Prioridade
 ###### Água
 Sobre a ordem que as coisas devem seguir. A primeira coisa que você deve priorizar é a ingestão de 3 litros de água diários. A disciplina e o processo de se regular ingerindo a água diariamente te mantém focado, aumenta sua atividade cerebral e ajuda seu corpo a manter a saúde.
 
@@ -44,3 +45,7 @@ Quanto mais você investe, mais você ganha tempo, qualidade de vida, provisões
 
 ###### Estudos
 Depois do dinheiro, estudos é o maior investimento. Estudar te permite subir na sociedade, em vários momentos, até mais que o dinheiro. Enquanto o dinheiro é forte, e coordena sua relação com o estado, o estudo coordena sua relação com todos os pontos da sociedade. Jovens, velhos, ambiente de trabalho, ambiente social, tudo. Estude, e com foco. Creio que deve haver uma seção só para organizar seus estudos.
+
+# Desafios
+###### Dúvida
+Chega um momento em que você está fazendo ações repetitivas há tanto tempo, e no seu caso "há tanto tempo" significa mais de três dias, você sente dúvida. A dúvida se resume a você não saber o que você quer, nesse momento você precisa ter na sua cabeça muito claramente: Você está querendo comprar tempo e oportunidade para aproveitar melhor seu tempo.
