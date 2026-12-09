@@ -1,0 +1,1682 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HexaQuiz • Prova em Malha Hexagonal</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Roboto+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            mono: ['Roboto Mono', 'monospace'],
+          },
+          colors: {
+            surface: {
+              900: '#141414',
+              800: '#1e1e1e',
+              700: '#262626',
+              600: '#323232',
+            },
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #1e1e1e;
+      color: #f3f4f6;
+      font-family: 'Inter', sans-serif;
+      overflow-x: hidden;
+    }
+
+    /* Padrão sutil de pontos ao fundo */
+    .bg-grid-pattern {
+      background-image: radial-gradient(rgba(255, 255, 255, 0.06) 1px, transparent 1px);
+      background-size: 24px 24px;
+    }
+
+    /* Glassmorphism refinado */
+    .glass-panel {
+      background: rgba(34, 34, 36, 0.82);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+
+    /* Geometria Hexagonal (Pointy-Top) */
+    .hex-tile {
+      clip-path: polygon(50% 0%, 100% 25%, 100% 75%, 50% 100%, 0% 75%, 0% 25%);
+      transition: background 0.22s ease, color 0.22s ease;
+    }
+
+    .hex-wrapper {
+      filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.48));
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), filter 0.2s ease;
+    }
+
+    .hex-wrapper.interactive:hover {
+      transform: translateY(-3px) scale(1.045);
+      filter: drop-shadow(0 0 18px rgba(56, 189, 248, 0.42));
+      z-index: 20;
+    }
+
+    .hex-wrapper.selected-ring {
+      filter: drop-shadow(0 0 22px rgba(56, 189, 248, 0.72));
+      transform: scale(1.06);
+      z-index: 25;
+    }
+
+    .hex-wrapper.correct-glow:hover {
+      filter: drop-shadow(0 0 18px rgba(16, 185, 129, 0.48));
+    }
+
+    .hex-wrapper.wrong-glow:hover {
+      filter: drop-shadow(0 0 18px rgba(239, 68, 68, 0.48));
+    }
+
+    /* Viewport interativo com Pan & Zoom */
+    #hex-viewport {
+      cursor: grab;
+      touch-action: none;
+    }
+    #hex-viewport.is-dragging {
+      cursor: grabbing;
+    }
+
+    /* Barra de rolagem customizada */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #18181b;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #3f3f46;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #52525b;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#1e1e1e] bg-grid-pattern text-zinc-100 flex flex-col selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- Cabeçalho Superior -->
+  <header class="sticky top-0 z-30 glass-panel border-b border-white/10">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Marca e Título -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 bg-gradient-to-br from-sky-400 to-indigo-600 hex-tile flex items-center justify-center shadow-lg">
+          <span class="font-mono font-extrabold text-xs text-white tracking-tighter">HEX</span>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white">HexaQuiz</h1>
+            <span class="text-[11px] font-mono uppercase tracking-wider px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/20">Malha Axial</span>
+          </div>
+          <p class="text-xs text-zinc-400 hidden sm:block">Arraste a malha para explorar e clique nos hexágonos para responder</p>
+        </div>
+      </div>
+
+      <!-- Placar e Estatísticas -->
+      <div class="flex items-center gap-2 sm:gap-3 flex-wrap">
+        <!-- Acertos -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span class="text-xs text-zinc-400 hidden md:inline">Acertos:</span>
+          <span id="stat-correct" class="font-mono font-bold text-sm text-emerald-400">0</span>
+        </div>
+
+        <!-- Erros -->
+        <div class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-rose-500/10 border border-rose-500/25">
+          <span class="w-2 h-2 rounded-full bg-rose-400"></span>
+          <span class="text-xs text-zinc-400 hidden md:inline">Erros:</span>
+          <span id="stat-wrong" class="font-mono font-bold text-sm text-rose-400">0</span>
+        </div>
+
+        <!-- Progresso -->
+        <div class="flex items-center gap-2 px-3 py-1.5 rounded-xl bg-zinc-800/90 border border-white/10">
+          <span class="text-xs text-zinc-400 hidden sm:inline">Progresso:</span>
+          <span id="stat-progress" class="font-mono font-semibold text-sm text-white">0/25</span>
+        </div>
+
+        <!-- Cronômetro Opcional -->
+        <button id="timer-toggle" title="Ativar/Pausar cronômetro" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700/80 border border-white/10 transition text-xs font-mono text-zinc-200">
+          <svg id="timer-icon" class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <circle cx="12" cy="13" r="8"></circle>
+            <path stroke-linecap="round" d="M12 9v4l2.5 2.5M9 3h6"></path>
+          </svg>
+          <span id="timer-display">00:00</span>
+        </button>
+
+        <!-- Botão Destaque: Importar JSON -->
+        <button id="open-import-btn" class="flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs sm:text-sm transition shadow-md shadow-sky-500/20">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+          </svg>
+          <span>Importar JSON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Barra de Progresso Fina -->
+    <div class="w-full h-1 bg-zinc-800">
+      <div id="progress-bar-fill" class="h-full bg-gradient-to-r from-sky-400 via-indigo-400 to-emerald-400 transition-all duration-500" style="width: 0%"></div>
+    </div>
+  </header>
+
+  <!-- Barra de Controles do Tabuleiro -->
+  <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 pt-4 pb-2 flex flex-wrap items-center justify-between gap-3">
+    <!-- Seletor de Modo de Jogo -->
+    <div class="flex items-center gap-2 bg-zinc-900/80 p-1 rounded-xl border border-white/10">
+      <button id="mode-free-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium transition bg-zinc-700 text-white shadow-sm">
+        Modo Livre
+      </button>
+      <button id="mode-conquest-btn" class="px-3 py-1.5 rounded-lg text-xs font-medium transition text-zinc-400 hover:text-white flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"></path>
+        </svg>
+        Conquista de Território
+      </button>
+    </div>
+
+    <!-- Legenda Visual -->
+    <div class="flex items-center gap-3 sm:gap-4 text-xs text-zinc-400 flex-wrap">
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-sm bg-zinc-700 border border-zinc-500"></span>
+        <span>Disponível</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-sm bg-sky-500/30 border border-sky-400"></span>
+        <span>Selecionada</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-sm bg-emerald-500"></span>
+        <span>Correta</span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <span class="w-3 h-3 rounded-sm bg-rose-500"></span>
+        <span>Incorreta</span>
+      </div>
+      <div id="legend-locked" class="hidden items-center gap-1.5">
+        <span class="w-3 h-3 rounded-sm bg-zinc-900 border border-zinc-800"></span>
+        <span>Bloqueada</span>
+      </div>
+    </div>
+
+    <!-- Ações Rápidas -->
+    <div class="flex items-center gap-2">
+      <button id="show-results-btn" class="hidden px-3 py-1.5 rounded-xl bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/30 text-xs font-semibold transition">
+        Ver Resultado Final
+      </button>
+      <button id="reset-progress-btn" class="px-3 py-1.5 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border border-white/10 text-xs font-medium transition flex items-center gap-1.5">
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+        </svg>
+        Reiniciar
+      </button>
+    </div>
+  </div>
+
+  <!-- Área Principal: Colmeia com Pan & Zoom + Painel da Questão -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-4 grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+    
+    <!-- Coluna Esquerda / Centro: Viewport Interativo da Malha Hexagonal -->
+    <section class="lg:col-span-7 flex flex-col glass-panel rounded-3xl p-3 sm:p-4 h-[480px] sm:h-[580px] relative overflow-hidden">
+      <!-- Brilho decorativo de fundo -->
+      <div class="absolute -top-24 -left-24 w-64 h-64 bg-sky-500/10 rounded-full blur-3xl pointer-events-none"></div>
+      <div class="absolute -bottom-24 -right-24 w-64 h-64 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none"></div>
+
+      <!-- Barra Superior Interna do Viewport -->
+      <div class="z-20 flex items-center justify-between gap-2 mb-2 px-1">
+        <div id="mode-banner" class="px-3 py-1 rounded-full bg-zinc-900/90 border border-white/10 text-[11px] sm:text-xs text-zinc-300 truncate">
+          Modo Livre: Arraste a malha para explorar e clique em qualquer hexágono.
+        </div>
+        <span id="zoom-indicator" class="font-mono text-[11px] px-2.5 py-1 rounded-full bg-zinc-900/90 border border-white/10 text-zinc-400 shrink-0">
+          100%
+        </span>
+      </div>
+
+      <!-- Viewport Infinito Arrastável (Pan & Zoom) -->
+      <div id="hex-viewport" class="relative flex-1 w-full h-full rounded-2xl bg-[#161618]/80 border border-white/5 overflow-hidden select-none">
+        <!-- Camada transformável via translate(x, y) scale(z) -->
+        <div id="hex-stage" class="absolute top-0 left-0 origin-top-left will-change-transform">
+          <div id="hex-grid" class="relative"></div>
+        </div>
+
+        <!-- Controles Flutuantes de Zoom e Centralização -->
+        <div class="absolute bottom-3 right-3 z-20 flex items-center gap-1.5 bg-zinc-900/95 backdrop-blur-md p-1.5 rounded-2xl border border-white/15 shadow-xl">
+          <button id="zoom-out-btn" title="Diminuir Zoom (-)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-mono font-bold text-base flex items-center justify-center transition">
+            −
+          </button>
+          <button id="center-board-btn" title="Centralizar Malha" class="px-2.5 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs font-medium flex items-center gap-1 transition">
+            <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-1V4m0 0h-4m4 0l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5l-5-5m5 5v-4m0 4h-4"></path>
+            </svg>
+            <span class="hidden sm:inline">Centralizar</span>
+          </button>
+          <button id="zoom-in-btn" title="Aumentar Zoom (+)" class="w-8 h-8 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-200 font-mono font-bold text-base flex items-center justify-center transition">
+            +
+          </button>
+        </div>
+
+        <!-- Dica de Arraste no Canto Inferior Esquerdo -->
+        <div class="absolute bottom-3 left-3 z-20 pointer-events-none hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-zinc-900/80 border border-white/10 text-[11px] text-zinc-400">
+          <svg class="w-3.5 h-3.5 text-zinc-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M7 11.5V14m0-2.5v-6a1.5 1.5 0 113 0m-3 6a1.5 1.5 0 00-3 0v2a7.5 7.5 0 0015 0v-5a1.5 1.5 0 00-3 0m-6-3V11m0-5.5v-1a1.5 1.5 0 013 0v1m0 0V11m0-5.5a1.5 1.5 0 013 0v3m0 0V11"></path>
+          </svg>
+          <span>Clique e arraste para mover • Scroll para zoom</span>
+        </div>
+      </div>
+
+      <!-- Barra Inferior Rápida -->
+      <div class="mt-2.5 flex items-center justify-between gap-2 px-1 text-xs text-zinc-400">
+        <span id="board-dimensions-label" class="font-mono text-[11px] text-zinc-500">25 hexágonos mapeados</span>
+        <button id="random-unanswered-btn" class="px-3.5 py-1.5 rounded-xl bg-zinc-800/90 hover:bg-zinc-700 text-zinc-200 border border-white/10 transition flex items-center gap-1.5">
+          <svg class="w-3.5 h-3.5 text-sky-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path>
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+          </svg>
+          Próxima Disponível
+        </button>
+      </div>
+    </section>
+
+    <!-- Coluna Direita: Painel da Pergunta -->
+    <aside id="question-panel" class="lg:col-span-5 glass-panel rounded-3xl p-5 sm:p-7 flex flex-col justify-between min-h-[480px] sm:min-h-[580px] relative">
+      
+      <!-- Estado Vazio (Antes de selecionar um hexágono) -->
+      <div id="empty-question-state" class="my-auto text-center py-10 px-4">
+        <div class="w-20 h-20 mx-auto mb-4 bg-zinc-800 border border-white/10 hex-tile flex items-center justify-center text-sky-400 px-2">
+          <span class="font-mono text-xs font-bold text-center leading-tight">INÍCIO<br/>(0, 0)</span>
+        </div>
+        <h2 class="text-xl font-bold text-white mb-2">Selecione um Hexágono</h2>
+        <p class="text-sm text-zinc-400 leading-relaxed mb-6">
+          Navegue pela malha arrastando a tela e clique em qualquer célula ativa para abrir o enunciado e suas 4 alternativas.
+        </p>
+        <button id="start-first-btn" class="px-5 py-2.5 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-sm transition shadow-lg shadow-sky-500/20">
+          Começar pelo Centro (0, 0)
+        </button>
+      </div>
+
+      <!-- Conteúdo Ativo da Questão -->
+      <div id="active-question-content" class="hidden flex-col h-full justify-between">
+        <div>
+          <!-- Topo do Card da Pergunta -->
+          <div class="flex items-center justify-between gap-2 mb-4 pb-3 border-b border-white/10 flex-wrap">
+            <div class="flex items-center gap-2">
+              <span id="q-rotulo-badge" class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg bg-sky-500/20 text-sky-300 border border-sky-400/30">
+                Q1
+              </span>
+              <span id="q-coord-badge" class="font-mono text-xs px-2.5 py-1 rounded-lg bg-zinc-800 text-zinc-300 border border-white/10">
+                Posição (0, 0)
+              </span>
+            </div>
+            <span id="q-status-pill" class="text-xs font-mono px-2.5 py-1 rounded-full bg-zinc-800 text-zinc-400">
+              Pendente
+            </span>
+          </div>
+
+          <!-- Enunciado -->
+          <h3 id="q-text" class="text-base sm:text-lg font-semibold text-white leading-relaxed mb-5">
+            Enunciado da questão aparecerá aqui.
+          </h3>
+
+          <!-- Lista de 4 Opções -->
+          <div id="q-options" class="space-y-3">
+            <!-- Botões A, B, C, D gerados via JS -->
+          </div>
+        </div>
+
+        <!-- Feedback e Explicação -->
+        <div class="mt-6 pt-4 border-t border-white/10">
+          <div id="q-feedback-box" class="hidden rounded-2xl p-4 mb-4 border text-sm leading-relaxed">
+            <div class="flex items-center gap-2 font-bold mb-1" id="q-feedback-title"></div>
+            <p id="q-feedback-explanation" class="text-zinc-300 text-xs sm:text-sm"></p>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button id="prev-q-btn" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium transition border border-white/10">
+              ← Anterior
+            </button>
+            <button id="next-q-btn" class="px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-semibold text-xs sm:text-sm transition shadow-md shadow-sky-500/20">
+              Próximo Hexágono →
+            </button>
+          </div>
+        </div>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Modal: Resultado Final -->
+  <div id="results-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/75 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 sm:p-8 border border-white/15 shadow-2xl relative">
+      <button id="close-results-modal" class="absolute top-4 right-4 w-8 h-8 rounded-full bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-400 hover:text-white">
+        ✕
+      </button>
+
+      <div class="text-center">
+        <div class="w-20 h-20 mx-auto mb-4 bg-gradient-to-br from-emerald-400 to-sky-500 hex-tile flex items-center justify-center shadow-xl">
+          <span class="font-mono font-extrabold text-sm text-zinc-950">100%</span>
+        </div>
+
+        <h2 class="text-2xl font-extrabold text-white mb-1">Prova Concluída!</h2>
+        <p id="result-subtitle" class="text-sm text-zinc-400 mb-6">Confira seu desempenho na malha hexagonal.</p>
+
+        <!-- Cards de Métricas -->
+        <div class="grid grid-cols-3 gap-3 mb-6">
+          <div class="bg-zinc-900/90 border border-white/10 rounded-2xl p-3">
+            <div class="text-xs text-zinc-400 mb-1">Aproveitamento</div>
+            <div id="res-accuracy" class="text-xl sm:text-2xl font-mono font-bold text-sky-400">0%</div>
+          </div>
+          <div class="bg-emerald-500/10 border border-emerald-500/25 rounded-2xl p-3">
+            <div class="text-xs text-emerald-300/80 mb-1">Acertos</div>
+            <div id="res-correct" class="text-xl sm:text-2xl font-mono font-bold text-emerald-400">0</div>
+          </div>
+          <div class="bg-rose-500/10 border border-rose-500/25 rounded-2xl p-3">
+            <div class="text-xs text-rose-300/80 mb-1">Erros</div>
+            <div id="res-wrong" class="text-xl sm:text-2xl font-mono font-bold text-rose-400">0</div>
+          </div>
+        </div>
+
+        <div class="bg-zinc-900/80 border border-white/10 rounded-2xl p-3.5 mb-6 flex items-center justify-between text-xs text-zinc-300">
+          <span>Tempo decorrido:</span>
+          <span id="res-time" class="font-mono font-bold text-white">00:00</span>
+        </div>
+
+        <div class="flex flex-col sm:flex-row gap-3">
+          <button id="review-board-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-white font-medium text-sm border border-white/10 transition">
+            Revisar Tabuleiro
+          </button>
+          <button id="restart-from-modal-btn" class="flex-1 py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-sm transition">
+            Jogar Novamente
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Importar / Exportar JSON Personalizado -->
+  <div id="import-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6 bg-black/80 backdrop-blur-sm">
+    <div class="glass-panel rounded-3xl max-w-4xl w-full max-h-[92vh] flex flex-col border border-white/15 shadow-2xl overflow-hidden">
+      <!-- Cabeçalho do Modal -->
+      <div class="px-6 py-4 border-b border-white/10 flex items-center justify-between bg-zinc-900/60">
+        <div>
+          <h2 class="text-lg sm:text-xl font-bold text-white">Importar / Exportar Prova em JSON</h2>
+          <p class="text-xs text-zinc-400">Carregue um arquivo .json ou cole a estrutura com posição axial (q, r), rótulo, enunciado e alternativas.</p>
+        </div>
+        <button id="close-import-btn" class="w-9 h-9 rounded-xl bg-zinc-800 hover:bg-zinc-700 flex items-center justify-center text-zinc-300 hover:text-white transition">
+          ✕
+        </button>
+      </div>
+
+      <!-- Corpo do Modal -->
+      <div class="p-6 overflow-y-auto flex-1 space-y-4">
+        
+        <!-- Barra de Upload e Modelos -->
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+          <!-- Upload de Arquivo -->
+          <label class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-2xl bg-zinc-900/90 hover:bg-zinc-800/90 border border-dashed border-sky-400/40 cursor-pointer transition group">
+            <svg class="w-5 h-5 text-sky-400 group-hover:scale-110 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12"></path>
+            </svg>
+            <div class="text-left">
+              <div class="text-xs sm:text-sm font-semibold text-white">Carregar arquivo .JSON</div>
+              <div id="uploaded-filename" class="text-[11px] text-zinc-400">Clique para selecionar do computador</div>
+            </div>
+            <input id="json-file-input" type="file" accept=".json,application/json" class="hidden" />
+          </label>
+
+          <!-- Botões de Modelo e Exportação -->
+          <div class="flex flex-wrap items-center justify-end gap-2 bg-zinc-900/60 p-3 rounded-2xl border border-white/10">
+            <button id="load-template-btn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-sky-300 border border-sky-400/20 transition">
+              Carregar Modelo Exemplo
+            </button>
+            <button id="copy-json-btn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-zinc-200 border border-white/10 transition">
+              Copiar JSON
+            </button>
+            <button id="download-json-btn" type="button" class="px-3 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-xs font-medium text-emerald-300 border border-emerald-500/20 transition">
+              Baixar .JSON
+            </button>
+          </div>
+        </div>
+
+        <!-- Documentação Compacta do Esquema -->
+        <div class="bg-zinc-900/80 border border-white/10 rounded-2xl p-3.5 text-xs text-zinc-300 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            Campos obrigatórios por item:
+            <code class="text-sky-300">posicao: {"q": 0, "r": 0}</code>,
+            <code class="text-sky-300">rotulo</code>,
+            <code class="text-sky-300">enunciado</code>,
+            <code class="text-sky-300">alternativas</code> (4 opções),
+            <code class="text-sky-300">correta</code> (0–3 ou "A"–"D").
+          </div>
+          <span id="json-live-status" class="font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">
+            JSON válido • 25 questões
+          </span>
+        </div>
+
+        <!-- Editor de Texto JSON -->
+        <div>
+          <textarea id="json-textarea" rows="13" spellcheck="false" class="w-full rounded-2xl bg-zinc-950 border border-white/15 p-4 font-mono text-xs text-emerald-300 focus:outline-none focus:border-sky-400 leading-relaxed"></textarea>
+        </div>
+
+        <!-- Caixa de Erro de Validação -->
+        <div id="json-error-msg" class="hidden text-xs text-rose-300 bg-rose-500/15 border border-rose-500/30 p-3.5 rounded-2xl font-mono"></div>
+
+      </div>
+
+      <!-- Rodapé do Modal -->
+      <div class="px-6 py-4 border-t border-white/10 bg-zinc-900/60 flex items-center justify-between gap-3">
+        <button id="restore-default-btn" type="button" class="px-3.5 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs font-medium border border-white/10 transition">
+          Restaurar Prova Padrão (25)
+        </button>
+        <div class="flex items-center gap-3">
+          <button id="cancel-import-btn" type="button" class="px-4 py-2 rounded-xl bg-zinc-800 hover:bg-zinc-700 text-zinc-300 text-xs sm:text-sm font-medium transition">
+            Cancelar
+          </button>
+          <button id="apply-json-btn" type="button" class="px-5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-zinc-950 font-bold text-xs sm:text-sm transition shadow-lg shadow-sky-500/20">
+            Aplicar Prova na Malha
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Caixa de Mensagem / Toast Flutuante -->
+  <div id="floating-toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-3 transition-all duration-300">
+    <div class="glass-panel border border-white/15 px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-2.5 text-xs sm:text-sm text-white">
+      <span id="floating-toast-dot" class="w-2.5 h-2.5 rounded-full bg-sky-400"></span>
+      <span id="floating-toast-text">Mensagem</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. BANCO PADRÃO AMPLO (25 HEXÁGONOS EM MALHA AXIAL ESPALHADA)
+    // =========================================================================
+    const DEFAULT_QUESTIONS = [
+      {
+        posicao: { q: 0, r: 0 },
+        rotulo: "Início (0,0)",
+        enunciado: "No sistema de coordenadas axiais (q, r) de uma malha hexagonal, quantos vizinhos diretos possui qualquer célula interna?",
+        alternativas: ["4 vizinhos", "6 vizinhos", "8 vizinhos", "12 vizinhos"],
+        correta: 1,
+        explicacao: "Todo hexágono regular em uma grade planar compartilha arestas com exatamente 6 hexágonos adjacentes."
+      },
+      {
+        posicao: { q: 1, r: 0 },
+        rotulo: "Art. 5º CF",
+        enunciado: "Qual remédio constitucional é cabível para proteger direito líquido e certo não amparado por habeas corpus ou habeas data?",
+        alternativas: ["Ação Popular", "Mandado de Injunção", "Mandado de Segurança", "Ação Civil Pública"],
+        correta: 2,
+        explicacao: "Previsto no Art. 5º, LXIX da Constituição Federal de 1988."
+      },
+      {
+        posicao: { q: 0, r: 1 },
+        rotulo: "Lógica I",
+        enunciado: "A negação lógica da proposição 'Estudo e passo na prova' é equivalente a:",
+        alternativas: [
+          "Não estudo e não passo na prova.",
+          "Não estudo ou não passo na prova.",
+          "Se estudo, não passo na prova.",
+          "Estudo ou não passo na prova."
+        ],
+        correta: 1,
+        explicacao: "Pela Lei de De Morgan, ¬(P ∧ Q) ≡ (¬P ∨ ¬Q)."
+      },
+      {
+        posicao: { q: -1, r: 1 },
+        rotulo: "Estruturas",
+        enunciado: "Qual estrutura de dados segue rigorosamente a política FIFO (First In, First Out)?",
+        alternativas: ["Pilha (Stack)", "Fila (Queue)", "Árvore Rubro-Negra", "Grafo Direcionado"],
+        correta: 1,
+        explicacao: "Na Fila (Queue), o primeiro elemento a entrar é o primeiro a ser atendido/removido."
+      },
+      {
+        posicao: { q: -1, r: 0 },
+        rotulo: "Atos Adm.",
+        enunciado: "Qual atributo do ato administrativo permite que a Administração o execute diretamente sem autorização prévia do Judiciário?",
+        alternativas: ["Tipicidade", "Presunção de Veracidade", "Autoexecutoriedade", "Imperatividade"],
+        correta: 2,
+        explicacao: "A autoexecutoriedade dispensa ordem judicial prévia em medidas urgentes ou previstas em lei."
+      },
+      {
+        posicao: { q: 0, r: -1 },
+        rotulo: "Redes DNS",
+        enunciado: "Qual protocolo traduz nomes de domínio como 'exemplo.org' em endereços IP numéricos?",
+        alternativas: ["DHCP", "DNS", "ARP", "ICMP"],
+        correta: 1,
+        explicacao: "O Domain Name System (DNS) realiza a resolução de nomes para endereços IP."
+      },
+      {
+        posicao: { q: 1, r: -1 },
+        rotulo: "Geometria",
+        enunciado: "Qual é a soma dos ângulos internos de um hexágono convexo?",
+        alternativas: ["540°", "720°", "900°", "1080°"],
+        correta: 1,
+        explicacao: "S = (6 - 2) × 180° = 4 × 180° = 720°."
+      },
+      {
+        posicao: { q: 2, r: 0 },
+        rotulo: "Cláusulas",
+        enunciado: "Qual dispositivo da CF/88 enumera as chamadas cláusulas pétreas imodificáveis por emenda tendente a aboli-las?",
+        alternativas: ["Art. 1º, III", "Art. 5º, § 1º", "Art. 37, caput", "Art. 60, § 4º"],
+        correta: 3,
+        explicacao: "O Art. 60, § 4º protege federação, voto direto/secreto/universal/periódico, separação dos Poderes e direitos individuais."
+      },
+      {
+        posicao: { q: 2, r: -1 },
+        rotulo: "Algoritmos",
+        enunciado: "Qual algoritmo de ordenação possui complexidade O(n log n) garantida mesmo no pior caso?",
+        alternativas: ["Bubble Sort", "Insertion Sort", "Merge Sort", "Selection Sort"],
+        correta: 2,
+        explicacao: "O Merge Sort mantém complexidade O(n log n) no melhor, médio e pior caso."
+      },
+      {
+        posicao: { q: 1, r: 1 },
+        rotulo: "Sequência",
+        enunciado: "Qual o próximo termo da sequência: 3, 6, 11, 18, 27, ___?",
+        alternativas: ["36", "38", "40", "42"],
+        correta: 1,
+        explicacao: "As diferenças são +3, +5, +7, +9, +11 (n² + 2): 6² + 2 = 38."
+      },
+      {
+        posicao: { q: 0, r: 2 },
+        rotulo: "Princípios",
+        enunciado: "O princípio constitucional que veda a promoção pessoal de autoridades em obras públicas é a:",
+        alternativas: ["Eficiência", "Impessoalidade", "Publicidade", "Hierarquia"],
+        correta: 1,
+        explicacao: "Previsto no Art. 37, § 1º da CF/88 como desdobramento da impessoalidade."
+      },
+      {
+        posicao: { q: -1, r: 2 },
+        rotulo: "Banco ACID",
+        enunciado: "Na sigla ACID em bancos de dados, a letra 'I' representa:",
+        alternativas: ["Integridade", "Indexação", "Isolamento", "Imutabilidade"],
+        correta: 2,
+        explicacao: "ACID significa Atomicidade, Consistência, Isolamento e Durabilidade."
+      },
+      {
+        posicao: { q: -2, r: 2 },
+        rotulo: "Biomas BR",
+        enunciado: "Qual bioma brasileiro é considerado a savana mais rica em biodiversidade do planeta?",
+        alternativas: ["Caatinga", "Cerrado", "Pampa", "Pantanal"],
+        correta: 1,
+        explicacao: "O Cerrado ocupa cerca de 24% do território brasileiro e concentra enorme diversidade endêmica."
+      },
+      {
+        posicao: { q: -2, r: 1 },
+        rotulo: "Pombos",
+        enunciado: "Numa gaveta há meias de 4 cores diferentes. Quantas meias retirar no mínimo sem olhar para garantir um par da mesma cor?",
+        alternativas: ["2 meias", "4 meias", "5 meias", "8 meias"],
+        correta: 2,
+        explicacao: "Pelo Princípio da Casa dos Pombos, com 4 cores, a 5ª meia repetirá obrigatoriamente uma cor."
+      },
+      {
+        posicao: { q: -2, r: 0 },
+        rotulo: "Anulação",
+        enunciado: "A anulação de um ato administrativo ilegal produz, em regra, efeitos:",
+        alternativas: ["Ex nunc (prospectivos)", "Ex tunc (retroativos)", "Apenas após 1 ano", "Somente pecuniários"],
+        correta: 1,
+        explicacao: "Como o ato nasceu inválido, a anulação retroage (ex tunc) à sua origem."
+      },
+      {
+        posicao: { q: -1, r: -1 },
+        rotulo: "Git Branch",
+        enunciado: "Qual comando Git cria uma nova branch e já alterna para ela?",
+        alternativas: ["git switch -c feat", "git branch -d feat", "git pull origin feat", "git stash push feat"],
+        correta: 0,
+        explicacao: "'git switch -c <nome>' cria e ativa imediatamente a nova ramificação."
+      },
+      {
+        posicao: { q: 0, r: -2 },
+        rotulo: "Ozônio 1987",
+        enunciado: "Qual tratado internacional de 1987 baniu substâncias destruidoras da camada de ozônio?",
+        alternativas: ["Protocolo de Kyoto", "Protocolo de Montreal", "Acordo de Paris", "Carta da Terra"],
+        correta: 1,
+        explicacao: "O Protocolo de Montreal reduziu drasticamente os CFCs na atmosfera."
+      },
+      {
+        posicao: { q: 1, r: -2 },
+        rotulo: "Física 1915",
+        enunciado: "Quem formulou a Teoria da Relatividade Geral?",
+        alternativas: ["Niels Bohr", "Albert Einstein", "Isaac Newton", "Max Planck"],
+        correta: 1,
+        explicacao: "Publicada por Albert Einstein em 1915, descrevendo a gravitação como geometria do espaço-tempo."
+      },
+      {
+        posicao: { q: 2, r: -2 },
+        rotulo: "HTTP Status",
+        enunciado: "Qual código de status HTTP indica que a requisição foi bem-sucedida e um novo recurso foi criado?",
+        alternativas: ["200 OK", "201 Created", "204 No Content", "301 Moved Permanently"],
+        correta: 1,
+        explicacao: "O status 201 Created é padrão para criação bem-sucedida de recursos via POST/PUT."
+      },
+      {
+        posicao: { q: 3, r: -1 },
+        rotulo: "Expansão Leste",
+        enunciado: "Em grafos ponderados sem arestas negativas, qual algoritmo encontra o caminho mínimo a partir de uma origem?",
+        alternativas: ["Dijkstra", "Kruskal", "Prim", "Ford-Fulkerson"],
+        correta: 0,
+        explicacao: "O algoritmo de Dijkstra calcula caminhos mínimos com pesos não negativos."
+      },
+      {
+        posicao: { q: 3, r: -2 },
+        rotulo: "Norte Extremo",
+        enunciado: "Qual órgão julga recursos especiais envolvendo interpretação de lei federal infraconstitucional no Brasil?",
+        alternativas: ["STF", "STJ", "TST", "TSE"],
+        correta: 1,
+        explicacao: "O Superior Tribunal de Justiça (STJ) é o guardião da legislação federal infraconstitucional (Art. 105, III, CF)."
+      },
+      {
+        posicao: { q: -3, r: 1 },
+        rotulo: "Oeste Distante",
+        enunciado: "Qual estrutura de armazenamento em memória cache substitui primeiro o item usado há mais tempo?",
+        alternativas: ["FIFO", "LIFO", "LRU (Least Recently Used)", "MRU"],
+        correta: 2,
+        explicacao: "LRU descarta o item menos recentemente utilizado quando o cache atinge sua capacidade."
+      },
+      {
+        posicao: { q: -3, r: 2 },
+        rotulo: "Sul Oeste",
+        enunciado: "Se 'Todo A é B' e 'Nenhum B é C', conclui-se logicamente que:",
+        alternativas: ["Algum A é C", "Nenhum A é C", "Todo C é A", "Algum C é B"],
+        correta: 1,
+        explicacao: "Se A está contido em B e B é disjunto de C, então A e C não possuem elementos em comum."
+      },
+      {
+        posicao: { q: 1, r: 2 },
+        rotulo: "Sul Leste",
+        enunciado: "Qual princípio orçamentário determina que todas as receitas e despesas devem constar em uma única lei orçamentária?",
+        alternativas: ["Anualidade", "Unidade", "Exclusividade", "Não Afetação"],
+        correta: 1,
+        explicacao: "O princípio da unidade (ou totalidade) exige consolidação em um documento único."
+      },
+      {
+        posicao: { q: 2, r: 1 },
+        rotulo: "Fronteira Sul",
+        enunciado: "Em JavaScript, qual método de array cria um novo array contendo apenas os elementos que passam em um teste lógico?",
+        alternativas: ["map()", "forEach()", "filter()", "reduce()"],
+        correta: 2,
+        explicacao: "O método filter() retorna um novo subconjunto com os itens para os quais o callback retorna true."
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DA APLICAÇÃO E CÂMERA (PAN & ZOOM)
+    // =========================================================================
+    let state = {
+      questions: [],
+      answers: {}, // { index: selectedOptionIndex }
+      selectedIndex: null,
+      mode: 'free', // 'free' | 'conquest'
+      timerSeconds: 0,
+      timerRunning: true,
+      timerInterval: null,
+      resultsShownOnce: false,
+      // Câmera do viewport hexagonal
+      camera: {
+        x: 0,
+        y: 0,
+        zoom: 1,
+        minZoom: 0.45,
+        maxZoom: 2.1
+      },
+      boardSize: {
+        width: 800,
+        height: 600
+      }
+    };
+
+    // Normaliza objetos de questão vindos do JSON (aceita variações flexíveis de chave)
+    function normalizeQuestionItem(raw, idx) {
+      const qVal = raw.posicao && typeof raw.posicao.q === 'number'
+        ? raw.posicao.q
+        : (typeof raw.q === 'number' ? raw.q : 0);
+      const rVal = raw.posicao && typeof raw.posicao.r === 'number'
+        ? raw.posicao.r
+        : (typeof raw.r === 'number' ? raw.r : 0);
+
+      let corretaIdx = raw.correta;
+      if (typeof corretaIdx === 'string') {
+        const mapLetter = { A: 0, B: 1, C: 2, D: 3 };
+        corretaIdx = mapLetter[corretaIdx.trim().toUpperCase()] ?? 0;
+      }
+
+      return {
+        posicao: { q: qVal, r: rVal },
+        rotulo: String(raw.rotulo ?? raw.hexText ?? `Q${idx + 1}`).trim(),
+        enunciado: String(raw.enunciado ?? raw.question ?? '').trim(),
+        alternativas: Array.isArray(raw.alternativas)
+          ? raw.alternativas.map(a => String(a))
+          : (Array.isArray(raw.options) ? raw.options.map(a => String(a)) : []),
+        correta: Number(corretaIdx),
+        explicacao: String(raw.explicacao ?? raw.explanation ?? '').trim()
+      };
+    }
+
+    // Inicializa com o banco padrão normalizado
+    state.questions = DEFAULT_QUESTIONS.map((item, idx) => normalizeQuestionItem(item, idx));
+
+    // =========================================================================
+    // 3. GEOMETRIA AXIAL E REGRAS DE ADJACÊNCIA
+    // =========================================================================
+    function areHexNeighbors(c1, c2) {
+      const dq = c1.q - c2.q;
+      const dr = c1.r - c2.r;
+      const ds = (-c1.q - c1.r) - (-c2.q - c2.r);
+      return (Math.abs(dq) + Math.abs(dr) + Math.abs(ds)) / 2 === 1;
+    }
+
+    // Determina os hexágonos iniciais do modo Conquista (prioriza (0,0) ou os mais próximos da origem)
+    function getInitialConquestIndices() {
+      const zeroIdx = state.questions.findIndex(item => item.posicao.q === 0 && item.posicao.r === 0);
+      if (zeroIdx !== -1) return [zeroIdx];
+
+      // Se não existir (0,0), escolhe o(s) hexágono(s) com menor distância hexagonal da origem (0,0)
+      let minDist = Infinity;
+      const dists = state.questions.map(item => {
+        const { q, r } = item.posicao;
+        const d = (Math.abs(q) + Math.abs(r) + Math.abs(-q - r)) / 2;
+        if (d < minDist) minDist = d;
+        return d;
+      });
+      return dists.map((d, i) => (d === minDist ? i : -1)).filter(i => i !== -1);
+    }
+
+    function isHexUnlocked(index) {
+      if (state.mode === 'free') return true;
+      if (state.answers[index] !== undefined) return true;
+
+      const initialSet = getInitialConquestIndices();
+      if (initialSet.includes(index)) return true;
+
+      const targetCoord = state.questions[index]?.posicao;
+      if (!targetCoord) return false;
+
+      const answeredIndices = Object.keys(state.answers).map(Number);
+      if (answeredIndices.length === 0) return false;
+
+      // Expande a partir dos hexágonos conquistados (corretos); se nenhum estiver correto ainda, expande dos respondidos
+      const correctIndices = answeredIndices.filter(i => state.answers[i] === state.questions[i].correta);
+      const sourcePool = correctIndices.length > 0 ? correctIndices : answeredIndices;
+
+      return sourcePool.some(answeredIdx => areHexNeighbors(targetCoord, state.questions[answeredIdx].posicao));
+    }
+
+    // =========================================================================
+    // 4. RENDERIZAÇÃO DA MALHA HEXAGONAL (APENAS TEXTO CURTO, SEM ÍCONES)
+    // =========================================================================
+    function renderHexBoard(autoCenter = false) {
+      const gridEl = document.getElementById('hex-grid');
+      gridEl.innerHTML = '';
+
+      const total = state.questions.length;
+      document.getElementById('board-dimensions-label').textContent = `${total} ${total === 1 ? 'hexágono mapeado' : 'hexágonos mapeados'}`;
+
+      if (total === 0) return;
+
+      // Dimensões generosas para comportar rótulos textuais com conforto
+      const hexRadius = 52;
+      const hexWidth = Math.sqrt(3) * hexRadius; // ~90px
+      const hexHeight = 2 * hexRadius; // 104px
+      const gap = 8;
+
+      // Calcula posição cartesiana (x, y) a partir das coordenadas axiais (q, r) pointy-top
+      const positions = state.questions.map(item => {
+        const { q, r } = item.posicao;
+        const x = (hexWidth + gap) * (q + r / 2);
+        const y = (hexHeight * 0.75 + gap * 0.86) * r;
+        return { x, y };
+      });
+
+      const minX = Math.min(...positions.map(p => p.x));
+      const maxX = Math.max(...positions.map(p => p.x));
+      const minY = Math.min(...positions.map(p => p.y));
+      const maxY = Math.max(...positions.map(p => p.y));
+
+      const padding = 48;
+      const boardW = (maxX - minX) + hexWidth + padding * 2;
+      const boardH = (maxY - minY) + hexHeight + padding * 2;
+
+      state.boardSize = { width: boardW, height: boardH };
+      gridEl.style.width = `${boardW}px`;
+      gridEl.style.height = `${boardH}px`;
+
+      const initialIndices = getInitialConquestIndices();
+
+      state.questions.forEach((item, idx) => {
+        const pos = positions[idx];
+        const left = pos.x - minX + padding;
+        const top = pos.y - minY + padding;
+
+        const isAnswered = state.answers[idx] !== undefined;
+        const isCorrect = isAnswered && state.answers[idx] === item.correta;
+        const isSelected = state.selectedIndex === idx;
+        const unlocked = isHexUnlocked(idx);
+        const isInitialConquest = initialIndices.includes(idx);
+
+        // Wrapper externo
+        const hexWrap = document.createElement('div');
+        hexWrap.style.position = 'absolute';
+        hexWrap.style.left = `${left}px`;
+        hexWrap.style.top = `${top}px`;
+        hexWrap.style.width = `${hexWidth}px`;
+        hexWrap.style.height = `${hexHeight}px`;
+
+        let wrapClasses = ['hex-wrapper'];
+        if (unlocked) wrapClasses.push('interactive', 'cursor-pointer');
+        else wrapClasses.push('opacity-35', 'cursor-not-allowed');
+
+        if (isSelected) wrapClasses.push('selected-ring');
+        if (isAnswered && isCorrect) wrapClasses.push('correct-glow');
+        if (isAnswered && !isCorrect) wrapClasses.push('wrong-glow');
+        hexWrap.className = wrapClasses.join(' ');
+        hexWrap.title = `${item.rotulo} • Posição (${item.posicao.q}, ${item.posicao.r})`;
+
+        // Camada de Borda
+        const outerHex = document.createElement('div');
+        outerHex.className = 'w-full h-full hex-tile p-[2px] flex items-center justify-center';
+
+        if (isSelected) {
+          outerHex.style.background = 'linear-gradient(135deg, #38bdf8, #818cf8)';
+        } else if (isAnswered && isCorrect) {
+          outerHex.style.background = 'linear-gradient(135deg, #10b981, #059669)';
+        } else if (isAnswered && !isCorrect) {
+          outerHex.style.background = 'linear-gradient(135deg, #f43f5e, #e11d48)';
+        } else if (unlocked) {
+          outerHex.style.background = state.mode === 'conquest' && isInitialConquest && !isAnswered
+            ? 'linear-gradient(135deg, #f59e0b, #38bdf8)'
+            : 'rgba(255, 255, 255, 0.18)';
+        } else {
+          outerHex.style.background = 'rgba(255, 255, 255, 0.06)';
+        }
+
+        // Camada Interna (Exclusivamente texto curto centralizado, sem ícones)
+        const innerHex = document.createElement('div');
+        innerHex.className = 'w-full h-full hex-tile flex items-center justify-center text-center px-3 py-2 select-none overflow-hidden';
+
+        if (isAnswered && isCorrect) {
+          innerHex.style.background = 'linear-gradient(180deg, rgba(16, 185, 129, 0.34) 0%, rgba(6, 78, 59, 0.92) 100%)';
+        } else if (isAnswered && !isCorrect) {
+          innerHex.style.background = 'linear-gradient(180deg, rgba(244, 63, 94, 0.34) 0%, rgba(136, 19, 55, 0.92) 100%)';
+        } else if (isSelected) {
+          innerHex.style.background = 'linear-gradient(180deg, rgba(56, 189, 248, 0.30) 0%, rgba(30, 41, 59, 0.96) 100%)';
+        } else if (unlocked) {
+          innerHex.style.background = 'linear-gradient(180deg, #2d2d32 0%, #222226 100%)';
+        } else {
+          innerHex.style.background = '#18181b';
+        }
+
+        // Ajuste tipográfico dinâmico conforme o comprimento do rótulo
+        const label = item.rotulo || `(${item.posicao.q},${item.posicao.r})`;
+        let fontSizeClass = 'text-xs';
+        if (label.length <= 5) fontSizeClass = 'text-sm';
+        else if (label.length > 14) fontSizeClass = 'text-[10px]';
+        else if (label.length > 10) fontSizeClass = 'text-[11px]';
+
+        const textColorClass = isAnswered
+          ? 'text-white'
+          : (unlocked ? 'text-zinc-100' : 'text-zinc-600');
+
+        innerHex.innerHTML = `
+          <span class="font-semibold leading-tight break-words line-clamp-3 ${fontSizeClass} ${textColorClass}">
+            ${escapeHtml(label)}
+          </span>
+        `;
+
+        outerHex.appendChild(innerHex);
+        hexWrap.appendChild(outerHex);
+
+        // Clique simples (ignorado se o usuário estava arrastando a tela)
+        hexWrap.addEventListener('click', (e) => {
+          if (panState.hasMoved) return;
+          e.stopPropagation();
+          if (!unlocked) {
+            showToast('Hexágono bloqueado! Conquiste um vizinho adjacente primeiro.', 'amber');
+            return;
+          }
+          selectQuestion(idx);
+        });
+
+        gridEl.appendChild(hexWrap);
+      });
+
+      if (autoCenter) {
+        centerBoard();
+      } else {
+        applyCameraTransform();
+      }
+    }
+
+    // =========================================================================
+    // 5. NAVEGAÇÃO PAN & ZOOM NO VIEWPORT DA MALHA
+    // =========================================================================
+    const panState = {
+      isDragging: false,
+      hasMoved: false,
+      startX: 0,
+      startY: 0,
+      originCamX: 0,
+      originCamY: 0
+    };
+
+    function applyCameraTransform() {
+      const stage = document.getElementById('hex-stage');
+      const { x, y, zoom } = state.camera;
+      stage.style.transform = `translate3d(${x}px, ${y}px, 0) scale(${zoom})`;
+      document.getElementById('zoom-indicator').textContent = `${Math.round(zoom * 100)}%`;
+    }
+
+    function centerBoard() {
+      const viewport = document.getElementById('hex-viewport');
+      const vw = viewport.clientWidth || 600;
+      const vh = viewport.clientHeight || 480;
+      const { width: bw, height: bh } = state.boardSize;
+
+      // Ajusta zoom inicial caso a malha seja muito grande, mantendo legibilidade
+      const fitScaleX = (vw - 24) / bw;
+      const fitScaleY = (vh - 24) / bh;
+      const idealZoom = Math.max(0.65, Math.min(1.05, Math.min(fitScaleX, fitScaleY)));
+
+      state.camera.zoom = Number(idealZoom.toFixed(2));
+      state.camera.x = Math.round((vw - bw * state.camera.zoom) / 2);
+      state.camera.y = Math.round((vh - bh * state.camera.zoom) / 2);
+      applyCameraTransform();
+    }
+
+    function zoomAtPoint(deltaFactor, clientX = null, clientY = null) {
+      const viewport = document.getElementById('hex-viewport');
+      const rect = viewport.getBoundingClientRect();
+
+      const focalX = clientX !== null ? clientX - rect.left : rect.width / 2;
+      const focalY = clientY !== null ? clientY - rect.top : rect.height / 2;
+
+      const oldZoom = state.camera.zoom;
+      const newZoom = Math.max(state.camera.minZoom, Math.min(state.camera.maxZoom, oldZoom * deltaFactor));
+      if (newZoom === oldZoom) return;
+
+      // Mantém o ponto sob o cursor fixo durante o zoom
+      const worldX = (focalX - state.camera.x) / oldZoom;
+      const worldY = (focalY - state.camera.y) / oldZoom;
+
+      state.camera.zoom = newZoom;
+      state.camera.x = focalX - worldX * newZoom;
+      state.camera.y = focalY - worldY * newZoom;
+
+      applyCameraTransform();
+    }
+
+    function setupPanAndZoom() {
+      const viewport = document.getElementById('hex-viewport');
+
+      // Mouse / Pointer Down
+      viewport.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 && e.pointerType === 'mouse') return;
+        panState.isDragging = true;
+        panState.hasMoved = false;
+        panState.startX = e.clientX;
+        panState.startY = e.clientY;
+        panState.originCamX = state.camera.x;
+        panState.originCamY = state.camera.y;
+        viewport.classList.add('is-dragging');
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!panState.isDragging) return;
+        const dx = e.clientX - panState.startX;
+        const dy = e.clientY - panState.startY;
+
+        // Limiar de 5px para diferenciar clique simples de arraste
+        if (Math.abs(dx) > 5 || Math.abs(dy) > 5) {
+          panState.hasMoved = true;
+        }
+
+        if (panState.hasMoved) {
+          state.camera.x = panState.originCamX + dx;
+          state.camera.y = panState.originCamY + dy;
+          applyCameraTransform();
+        }
+      });
+
+      window.addEventListener('pointerup', () => {
+        if (!panState.isDragging) return;
+        panState.isDragging = false;
+        viewport.classList.remove('is-dragging');
+        // Libera flag após o ciclo atual de eventos de clique
+        setTimeout(() => {
+          panState.hasMoved = false;
+        }, 20);
+      });
+
+      // Scroll do mouse para zoom suave
+      viewport.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const factor = e.deltaY < 0 ? 1.12 : 0.89;
+        zoomAtPoint(factor, e.clientX, e.clientY);
+      }, { passive: false });
+
+      // Botões de Zoom e Centralizar
+      document.getElementById('zoom-in-btn').addEventListener('click', () => zoomAtPoint(1.2));
+      document.getElementById('zoom-out-btn').addEventListener('click', () => zoomAtPoint(0.82));
+      document.getElementById('center-board-btn').addEventListener('click', centerBoard);
+    }
+
+    // =========================================================================
+    // 6. PAINEL DA PERGUNTA E LÓGICA DE RESPOSTA
+    // =========================================================================
+    function selectQuestion(index) {
+      if (index < 0 || index >= state.questions.length) return;
+      state.selectedIndex = index;
+
+      const item = state.questions[index];
+      const userAnswer = state.answers[index];
+      const isAnswered = userAnswer !== undefined;
+
+      document.getElementById('empty-question-state').classList.add('hidden');
+      const activeContent = document.getElementById('active-question-content');
+      activeContent.classList.remove('hidden');
+      activeContent.classList.add('flex');
+
+      // Cabeçalho da questão (Rótulo + Posição Axial)
+      document.getElementById('q-rotulo-badge').textContent = item.rotulo;
+      document.getElementById('q-coord-badge').textContent = `Posição (${item.posicao.q}, ${item.posicao.r})`;
+      document.getElementById('q-text').textContent = item.enunciado;
+
+      // Status Pill
+      const statusPill = document.getElementById('q-status-pill');
+      if (!isAnswered) {
+        statusPill.textContent = 'Aguardando';
+        statusPill.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-sky-500/15 text-sky-300 border border-sky-400/20';
+      } else if (userAnswer === item.correta) {
+        statusPill.textContent = 'Conquistada ✓';
+        statusPill.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30';
+      } else {
+        statusPill.textContent = 'Incorreta ✕';
+        statusPill.className = 'text-xs font-mono px-2.5 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/30';
+      }
+
+      // Renderiza as 4 alternativas
+      const optionsContainer = document.getElementById('q-options');
+      optionsContainer.innerHTML = '';
+      const letters = ['A', 'B', 'C', 'D'];
+
+      item.alternativas.forEach((optText, optIdx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+
+        let btnStyle = 'bg-zinc-800/75 hover:bg-zinc-700/80 border-white/10 text-zinc-200';
+        let letterStyle = 'bg-zinc-900 text-zinc-400 border-white/10';
+
+        if (isAnswered) {
+          if (optIdx === item.correta) {
+            btnStyle = 'bg-emerald-500/20 border-emerald-500/60 text-emerald-100';
+            letterStyle = 'bg-emerald-500 text-zinc-950 font-bold border-emerald-400';
+          } else if (optIdx === userAnswer) {
+            btnStyle = 'bg-rose-500/20 border-rose-500/60 text-rose-100';
+            letterStyle = 'bg-rose-500 text-white font-bold border-rose-400';
+          } else {
+            btnStyle = 'bg-zinc-900/50 border-white/5 text-zinc-500 opacity-65';
+            letterStyle = 'bg-zinc-900 text-zinc-600 border-white/5';
+          }
+        }
+
+        btn.className = `w-full text-left p-3.5 rounded-2xl border transition-all flex items-start gap-3.5 ${btnStyle} ${isAnswered ? 'cursor-default' : 'cursor-pointer active:scale-[0.99]'}`;
+        btn.disabled = isAnswered;
+
+        btn.innerHTML = `
+          <span class="w-7 h-7 shrink-0 rounded-lg border flex items-center justify-center font-mono text-xs font-semibold transition-colors ${letterStyle}">
+            ${letters[optIdx]}
+          </span>
+          <span class="text-sm leading-snug pt-0.5">${escapeHtml(optText)}</span>
+        `;
+
+        if (!isAnswered) {
+          btn.addEventListener('click', () => handleAnswer(index, optIdx));
+        }
+
+        optionsContainer.appendChild(btn);
+      });
+
+      // Caixa de Feedback / Explicação
+      const feedbackBox = document.getElementById('q-feedback-box');
+      if (isAnswered) {
+        const correct = userAnswer === item.correta;
+        feedbackBox.classList.remove('hidden');
+        feedbackBox.className = `rounded-2xl p-4 mb-4 border text-sm leading-relaxed ${
+          correct
+            ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-200'
+            : 'bg-rose-500/10 border-rose-500/30 text-rose-200'
+        }`;
+        document.getElementById('q-feedback-title').innerHTML = correct
+          ? `<span class="text-emerald-400">✓ Resposta Correta!</span>`
+          : `<span class="text-rose-400">✕ Resposta Incorreta — Alternativa correta: ${letters[item.correta]}</span>`;
+        document.getElementById('q-feedback-explanation').textContent = item.explicacao || 'Sem comentário adicional para esta questão.';
+      } else {
+        feedbackBox.classList.add('hidden');
+      }
+
+      renderHexBoard(false);
+    }
+
+    function handleAnswer(qIndex, selectedOption) {
+      if (state.answers[qIndex] !== undefined) return;
+      state.answers[qIndex] = selectedOption;
+
+      updateStats();
+      selectQuestion(qIndex);
+
+      const answeredCount = Object.keys(state.answers).length;
+      if (answeredCount === state.questions.length && !state.resultsShownOnce) {
+        state.resultsShownOnce = true;
+        state.timerRunning = false;
+        updateTimerIcon();
+        setTimeout(() => {
+          openResultsModal();
+        }, 850);
+      }
+    }
+
+    function selectNextAvailable() {
+      const total = state.questions.length;
+      if (total === 0) return;
+      const start = state.selectedIndex !== null ? state.selectedIndex + 1 : 0;
+
+      for (let offset = 0; offset < total; offset++) {
+        const idx = (start + offset) % total;
+        if (state.answers[idx] === undefined && isHexUnlocked(idx)) {
+          selectQuestion(idx);
+          return;
+        }
+      }
+
+      const fallback = state.selectedIndex !== null ? (state.selectedIndex + 1) % total : 0;
+      selectQuestion(fallback);
+    }
+
+    // =========================================================================
+    // 7. PLACAR, CRONÔMETRO E RESULTADO FINAL
+    // =========================================================================
+    function updateStats() {
+      const total = state.questions.length;
+      let correct = 0;
+      let wrong = 0;
+
+      Object.entries(state.answers).forEach(([idxStr, ans]) => {
+        const item = state.questions[Number(idxStr)];
+        if (item) {
+          if (ans === item.correta) correct++;
+          else wrong++;
+        }
+      });
+
+      const answered = correct + wrong;
+      document.getElementById('stat-correct').textContent = correct;
+      document.getElementById('stat-wrong').textContent = wrong;
+      document.getElementById('stat-progress').textContent = `${answered}/${total}`;
+
+      const pct = total > 0 ? Math.round((answered / total) * 100) : 0;
+      document.getElementById('progress-bar-fill').style.width = `${pct}%`;
+
+      const showResBtn = document.getElementById('show-results-btn');
+      if (answered === total && total > 0) {
+        showResBtn.classList.remove('hidden');
+      } else {
+        showResBtn.classList.add('hidden');
+      }
+    }
+
+    function formatTime(secs) {
+      const m = String(Math.floor(secs / 60)).padStart(2, '0');
+      const s = String(secs % 60).padStart(2, '0');
+      return `${m}:${s}`;
+    }
+
+    function startTimerLoop() {
+      if (state.timerInterval) clearInterval(state.timerInterval);
+      state.timerInterval = setInterval(() => {
+        if (state.timerRunning) {
+          state.timerSeconds++;
+          document.getElementById('timer-display').textContent = formatTime(state.timerSeconds);
+        }
+      }, 1000);
+    }
+
+    function updateTimerIcon() {
+      const display = document.getElementById('timer-display');
+      display.classList.toggle('opacity-50', !state.timerRunning);
+    }
+
+    function openResultsModal() {
+      const total = state.questions.length;
+      let correct = 0;
+      let wrong = 0;
+
+      Object.entries(state.answers).forEach(([idxStr, ans]) => {
+        const item = state.questions[Number(idxStr)];
+        if (item && ans === item.correta) correct++;
+        else wrong++;
+      });
+
+      const accuracy = total > 0 ? Math.round((correct / total) * 100) : 0;
+      document.getElementById('res-accuracy').textContent = `${accuracy}%`;
+      document.getElementById('res-correct').textContent = correct;
+      document.getElementById('res-wrong').textContent = wrong;
+      document.getElementById('res-time').textContent = formatTime(state.timerSeconds);
+
+      let msg = 'Bom trabalho! Continue praticando para dominar toda a malha.';
+      if (accuracy >= 85) msg = 'Excelente domínio! Você conquistou o mapa hexagonal com maestria.';
+      else if (accuracy >= 60) msg = 'Ótimo desempenho! Você acertou a maior parte dos desafios.';
+      document.getElementById('result-subtitle').textContent = msg;
+
+      const modal = document.getElementById('results-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function resetProgress(autoCenter = false) {
+      state.answers = {};
+      state.selectedIndex = null;
+      state.timerSeconds = 0;
+      state.timerRunning = true;
+      state.resultsShownOnce = false;
+      document.getElementById('timer-display').textContent = '00:00';
+      updateTimerIcon();
+
+      document.getElementById('empty-question-state').classList.remove('hidden');
+      const activeContent = document.getElementById('active-question-content');
+      activeContent.classList.add('hidden');
+      activeContent.classList.remove('flex');
+
+      updateStats();
+      renderHexBoard(autoCenter);
+    }
+
+    // =========================================================================
+    // 8. IMPORTAÇÃO E EXPORTAÇÃO DE JSON PERSONALIZADO
+    // =========================================================================
+    const SAMPLE_JSON_TEMPLATE = {
+      titulo: "Prova Modelo Personalizada",
+      perguntas: [
+        {
+          posicao: { q: 0, r: 0 },
+          rotulo: "Centro",
+          enunciado: "Qual comando Git exibe o histórico de commits do repositório?",
+          alternativas: ["git status", "git log", "git diff", "git remote"],
+          correta: 1,
+          explicacao: "O comando 'git log' lista os commits realizados no histórico da branch atual."
+        },
+        {
+          posicao: { q: 1, r: 0 },
+          rotulo: "Leste 1",
+          enunciado: "Qual protocolo garante confidencialidade na web usando certificados TLS?",
+          alternativas: ["HTTP", "FTP", "HTTPS", "Telnet"],
+          correta: 2,
+          explicacao: "HTTPS encapsula o HTTP sobre TLS/SSL."
+        },
+        {
+          posicao: { q: 2, r: 0 },
+          rotulo: "Leste 2",
+          enunciado: "Qual é a base numérica do sistema hexadecimal?",
+          alternativas: ["Base 8", "Base 10", "Base 16", "Base 32"],
+          correta: 2,
+          explicacao: "O sistema hexadecimal utiliza 16 símbolos (0–9 e A–F)."
+        },
+        {
+          posicao: { q: 0, r: 1 },
+          rotulo: "Sudeste",
+          enunciado: "Em CSS, qual propriedade controla o espaçamento interno entre o conteúdo e a borda?",
+          alternativas: ["margin", "padding", "gap", "outline"],
+          correta: 1,
+          explicacao: "Padding define o preenchimento interno do elemento."
+        },
+        {
+          posicao: { q: -1, r: 1 },
+          rotulo: "Sudoeste",
+          enunciado: "Qual estrutura de dados é ideal para busca rápida por chave em tempo médio O(1)?",
+          alternativas: ["Lista Encadeada", "Tabela Hash", "Pilha", "Fila"],
+          correta: 1,
+          explicacao: "Tabelas Hash mapeiam chaves diretamente a índices via função de espalhamento."
+        },
+        {
+          posicao: { q: -1, r: 0 },
+          rotulo: "Oeste",
+          enunciado: "Qual palavra-chave declara uma constante com escopo de bloco em JavaScript?",
+          alternativas: ["var", "let", "const", "static"],
+          correta: 2,
+          explicacao: "'const' cria uma referência imutável com escopo de bloco."
+        },
+        {
+          posicao: { q: 0, r: -1 },
+          rotulo: "Noroeste",
+          enunciado: "Qual planeta do Sistema Solar possui a maior massa?",
+          alternativas: ["Saturno", "Júpiter", "Netuno", "Urano"],
+          correta: 1,
+          explicacao: "Júpiter possui mais do que o dobro da massa de todos os outros planetas somados."
+        },
+        {
+          posicao: { q: 1, r: -1 },
+          rotulo: "Nordeste",
+          enunciado: "Qual linguagem é executada nativamente pelos navegadores modernos para interatividade?",
+          alternativas: ["Python", "JavaScript", "C++", "Ruby"],
+          correta: 1,
+          explicacao: "JavaScript é a linguagem padrão nativa dos navegadores web."
+        }
+      ]
+    };
+
+    function parseAndValidateJson(rawText) {
+      let parsed;
+      try {
+        parsed = JSON.parse(rawText);
+      } catch (e) {
+        throw new Error(`Erro de sintaxe JSON: ${e.message}`);
+      }
+
+      // Aceita tanto { "perguntas": [...] } quanto um array direto [...]
+      const list = Array.isArray(parsed) ? parsed : parsed?.perguntas;
+      if (!Array.isArray(list) || list.length === 0) {
+        throw new Error('O JSON deve conter um array "perguntas" (ou ser um array na raiz) com pelo menos 1 questão.');
+      }
+
+      const seenCoords = new Set();
+      const normalized = list.map((raw, idx) => {
+        const labelRef = `Questão #${idx + 1}`;
+        const hasPosObj = raw.posicao && typeof raw.posicao.q === 'number' && typeof raw.posicao.r === 'number';
+        const hasRootCoords = typeof raw.q === 'number' && typeof raw.r === 'number';
+
+        if (!hasPosObj && !hasRootCoords) {
+          throw new Error(`${labelRef}: informe "posicao": { "q": número, "r": número } (ou "q" e "r" numéricos).`);
+        }
+
+        const item = normalizeQuestionItem(raw, idx);
+
+        if (!item.rotulo) {
+          throw new Error(`${labelRef}: o campo "rotulo" não pode estar vazio.`);
+        }
+        if (!item.enunciado) {
+          throw new Error(`${labelRef} (${item.rotulo}): o campo "enunciado" é obrigatório.`);
+        }
+        if (!Array.isArray(item.alternativas) || item.alternativas.length !== 4 || item.alternativas.some(a => !a.trim())) {
+          throw new Error(`${labelRef} (${item.rotulo}): "alternativas" deve ter exatamente 4 textos preenchidos.`);
+        }
+        if (!Number.isInteger(item.correta) || item.correta < 0 || item.correta > 3) {
+          throw new Error(`${labelRef} (${item.rotulo}): "correta" deve ser um índice de 0 a 3 (ou "A", "B", "C", "D").`);
+        }
+
+        const coordKey = `${item.posicao.q},${item.posicao.r}`;
+        if (seenCoords.has(coordKey)) {
+          throw new Error(`${labelRef} (${item.rotulo}): posição (${coordKey}) duplicada na malha.`);
+        }
+        seenCoords.add(coordKey);
+
+        return item;
+      });
+
+      return normalized;
+    }
+
+    function validateTextareaLive() {
+      const textarea = document.getElementById('json-textarea');
+      const statusBadge = document.getElementById('json-live-status');
+      const errorBox = document.getElementById('json-error-msg');
+
+      try {
+        const validList = parseAndValidateJson(textarea.value);
+        errorBox.classList.add('hidden');
+        statusBadge.textContent = `JSON válido • ${validList.length} ${validList.length === 1 ? 'questão' : 'questões'}`;
+        statusBadge.className = 'font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/25';
+        return validList;
+      } catch (err) {
+        statusBadge.textContent = 'JSON com pendências';
+        statusBadge.className = 'font-mono text-[11px] px-2.5 py-0.5 rounded-full bg-rose-500/15 text-rose-300 border border-rose-500/25';
+        errorBox.textContent = err.message;
+        errorBox.classList.remove('hidden');
+        return null;
+      }
+    }
+
+    function exportCurrentQuestionsObject() {
+      return {
+        titulo: "Prova HexaQuiz",
+        perguntas: state.questions.map(item => ({
+          posicao: { q: item.posicao.q, r: item.posicao.r },
+          rotulo: item.rotulo,
+          enunciado: item.enunciado,
+          alternativas: item.alternativas,
+          correta: item.correta,
+          explicacao: item.explicacao
+        }))
+      };
+    }
+
+    function openImportModal() {
+      document.getElementById('uploaded-filename').textContent = 'Clique para selecionar do computador';
+      document.getElementById('json-file-input').value = '';
+      document.getElementById('json-textarea').value = JSON.stringify(exportCurrentQuestionsObject(), null, 2);
+      validateTextareaLive();
+
+      const modal = document.getElementById('import-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+    }
+
+    function closeImportModal() {
+      const modal = document.getElementById('import-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    // =========================================================================
+    // 9. UTILITÁRIOS DE INTERFACE
+    // =========================================================================
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    let toastTimeout = null;
+    function showToast(message, color = 'sky') {
+      const toast = document.getElementById('floating-toast');
+      const dot = document.getElementById('floating-toast-dot');
+      const text = document.getElementById('floating-toast-text');
+
+      const colors = {
+        sky: 'bg-sky-400',
+        emerald: 'bg-emerald-400',
+        amber: 'bg-amber-400',
+        rose: 'bg-rose-400'
+      };
+      dot.className = `w-2.5 h-2.5 rounded-full ${colors[color] || colors.sky}`;
+      text.textContent = message;
+
+      toast.classList.remove('opacity-0', 'translate-y-3');
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add('opacity-0', 'translate-y-3');
+      }, 3000);
+    }
+
+    // =========================================================================
+    // 10. INICIALIZAÇÃO E EVENT LISTENERS
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      setupPanAndZoom();
+      updateStats();
+      renderHexBoard(true);
+      startTimerLoop();
+
+      // Alternância de Modo (Livre vs Conquista)
+      const modeFreeBtn = document.getElementById('mode-free-btn');
+      const modeConquestBtn = document.getElementById('mode-conquest-btn');
+      const modeBanner = document.getElementById('mode-banner');
+      const legendLocked = document.getElementById('legend-locked');
+
+      modeFreeBtn.addEventListener('click', () => {
+        state.mode = 'free';
+        modeFreeBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition bg-zinc-700 text-white shadow-sm';
+        modeConquestBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition text-zinc-400 hover:text-white flex items-center gap-1.5';
+        modeBanner.textContent = 'Modo Livre: Arraste a malha para explorar e clique em qualquer hexágono.';
+        legendLocked.classList.add('hidden');
+        legendLocked.classList.remove('flex');
+        renderHexBoard(false);
+      });
+
+      modeConquestBtn.addEventListener('click', () => {
+        state.mode = 'conquest';
+        modeConquestBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition bg-amber-500/20 text-amber-300 border border-amber-400/30 shadow-sm flex items-center gap-1.5';
+        modeFreeBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-medium transition text-zinc-400 hover:text-white';
+        modeBanner.textContent = 'Modo Conquista: Comece pela origem e expanda para os 6 vizinhos axiais!';
+        legendLocked.classList.remove('hidden');
+        legendLocked.classList.add('flex');
+        renderHexBoard(false);
+      });
+
+      // Navegação de questões
+      document.getElementById('start-first-btn').addEventListener('click', () => {
+        const initials = getInitialConquestIndices();
+        selectQuestion(initials.length > 0 ? initials[0] : 0);
+      });
+
+      document.getElementById('random-unanswered-btn').addEventListener('click', selectNextAvailable);
+      document.getElementById('next-q-btn').addEventListener('click', selectNextAvailable);
+      document.getElementById('prev-q-btn').addEventListener('click', () => {
+        if (state.selectedIndex === null) return;
+        const total = state.questions.length;
+        for (let offset = 1; offset <= total; offset++) {
+          const idx = (state.selectedIndex - offset + total) % total;
+          if (isHexUnlocked(idx)) {
+            selectQuestion(idx);
+            return;
+          }
+        }
+      });
+
+      // Cronômetro
+      document.getElementById('timer-toggle').addEventListener('click', () => {
+        state.timerRunning = !state.timerRunning;
+        updateTimerIcon();
+        showToast(state.timerRunning ? 'Cronômetro retomado' : 'Cronômetro pausado', 'sky');
+      });
+
+      // Reiniciar
+      document.getElementById('reset-progress-btn').addEventListener('click', () => {
+        resetProgress(false);
+        showToast('Progresso reiniciado!', 'sky');
+      });
+
+      // Modal de Resultados
+      document.getElementById('show-results-btn').addEventListener('click', openResultsModal);
+      document.getElementById('close-results-modal').addEventListener('click', () => {
+        document.getElementById('results-modal').classList.add('hidden');
+        document.getElementById('results-modal').classList.remove('flex');
+      });
+      document.getElementById('review-board-btn').addEventListener('click', () => {
+        document.getElementById('results-modal').classList.add('hidden');
+        document.getElementById('results-modal').classList.remove('flex');
+      });
+      document.getElementById('restart-from-modal-btn').addEventListener('click', () => {
+        document.getElementById('results-modal').classList.add('hidden');
+        document.getElementById('results-modal').classList.remove('flex');
+        resetProgress(false);
+      });
+
+      // Modal de Importação / Exportação JSON
+      document.getElementById('open-import-btn').addEventListener('click', openImportModal);
+      document.getElementById('close-import-btn').addEventListener('click', closeImportModal);
+      document.getElementById('cancel-import-btn').addEventListener('click', closeImportModal);
+
+      document.getElementById('json-textarea').addEventListener('input', validateTextareaLive);
+
+      // Upload de arquivo .json do computador
+      document.getElementById('json-file-input').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        document.getElementById('uploaded-filename').textContent = `Arquivo: ${file.name}`;
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          document.getElementById('json-textarea').value = String(ev.target?.result || '');
+          const valid = validateTextareaLive();
+          if (valid) {
+            showToast(`Arquivo "${file.name}" carregado com ${valid.length} questões!`, 'emerald');
+          }
+        };
+        reader.readAsText(file, 'UTF-8');
+      });
+
+      // Carregar Modelo Exemplo
+      document.getElementById('load-template-btn').addEventListener('click', () => {
+        document.getElementById('json-textarea').value = JSON.stringify(SAMPLE_JSON_TEMPLATE, null, 2);
+        document.getElementById('uploaded-filename').textContent = 'Modelo exemplo carregado no editor';
+        validateTextareaLive();
+        showToast('Modelo JSON carregado no editor!', 'sky');
+      });
+
+      // Copiar JSON
+      document.getElementById('copy-json-btn').addEventListener('click', () => {
+        const textarea = document.getElementById('json-textarea');
+        textarea.select();
+        document.execCommand('copy');
+        showToast('JSON copiado para a área de transferência!', 'emerald');
+      });
+
+      // Baixar .JSON
+      document.getElementById('download-json-btn').addEventListener('click', () => {
+        const content = document.getElementById('json-textarea').value;
+        const blob = new Blob([content], { type: 'application/json;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'prova-hexaquiz.json';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast('Arquivo "prova-hexaquiz.json" baixado!', 'emerald');
+      });
+
+      // Restaurar Prova Padrão (25)
+      document.getElementById('restore-default-btn').addEventListener('click', () => {
+        const defaultObj = {
+          titulo: "Prova Padrão HexaQuiz (25 Hexágonos)",
+          perguntas: DEFAULT_QUESTIONS
+        };
+        document.getElementById('json-textarea').value = JSON.stringify(defaultObj, null, 2);
+        validateTextareaLive();
+        showToast('Prova padrão de 25 questões carregada no editor.', 'sky');
+      });
+
+      // Aplicar JSON na Malha
+      document.getElementById('apply-json-btn').addEventListener('click', () => {
+        const validList = validateTextareaLive();
+        if (!validList) {
+          showToast('Corrija os erros no JSON antes de aplicar.', 'rose');
+          return;
+        }
+        state.questions = validList;
+        closeImportModal();
+        resetProgress(true);
+        showToast(`Malha atualizada com ${validList.length} hexágonos!`, 'emerald');
+      });
+    });
+  </script>
+</body>
+</html>
