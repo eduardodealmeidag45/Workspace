@@ -11,13 +11,28 @@
             "id": "3f737810efbf36fb",
             "type": "leaf",
             "state": {
-              "type": "empty",
-              "state": {},
-              "icon": "lucide-file",
-              "title": "Nova aba"
+              "type": "excalidraw",
+              "state": {
+                "file": "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "Drawing 2026-11-24 13.28.11.excalidraw"
+            }
+          },
+          {
+            "id": "63806e9d450f3f66",
+            "type": "leaf",
+            "state": {
+              "type": "excalidraw",
+              "state": {
+                "file": "REFERÊNCIAS/NATAL.md"
+              },
+              "icon": "excalidraw-icon",
+              "title": "NATAL"
             }
           }
-        ]
+        ],
+        "currentTab": 1
       }
     ],
     "direction": "vertical"
@@ -188,26 +203,30 @@
       "omnisearch:Omnisearch": false
     }
   },
-  "active": "3f737810efbf36fb",
+  "active": "63806e9d450f3f66",
   "lastOpenFiles": [
+    "Pasted image 20261210184957.png",
+    "Pasted image 20261210184750.png",
+    "Pasted image 20261210184648.png",
+    "Pasted image 20261210184533.png",
+    "Pasted image 20261210184326.png",
+    "STORY.md",
+    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
     "Excalidraw/Drawing 2026-12-02 16.13.42.excalidraw.md",
-    "CONCURSO/PROVA 1 - 8,5.md",
     "Excalidraw/Drawing 2026-12-02 16.43.56.excalidraw.md",
-    "Pasted image 20261209095339.png",
-    "Pasted image 20261204174623.png",
+    "Pasted image 20261210155237.png",
+    "Pasted image 20261210155226.png",
+    "REFERÊNCIAS/NATAL.md",
+    "Pasted image 20261210154348.png",
+    "Pasted image 20261210154332.png",
+    "Pasted image 20261210154323.png",
+    "Pasted image 20261210154311.png",
+    "REFERÊNCIAS",
+    "CONCURSO/PROVA 1 - 8,5.md",
     "Excalidraw/LIVRO DE RECEITAS.md",
     "Excalidraw/JUIZADO DO TORCEDOR.md",
-    "Pasted image 20261204143934.png",
-    "Captura de tela 2026-12-04 140853.png",
-    "Captura de tela 2026-12-04 140912.png",
-    "Captura de tela 2026-12-04 140905.png",
-    "IMAGENS/Pasted image 20261201180111.png",
-    "IMAGENS/Pasted image 20261203100722.png",
-    "IMAGENS/Pasted image 20261203101242.png",
-    "IMAGENS/Pasted image 20261203101926.png",
     "IMAGENS/LIVRO DE RECEITAS",
     "Excalidraw/HISTÓRIA CONSPIRAÇÃO.md",
-    "Excalidraw/Drawing 2026-11-24 13.28.11.excalidraw.md",
     "Sem título 3.md",
     "Sem título 1.md",
     "Sem título.md",
@@ -225,8 +244,6 @@
     "Excalidraw/ROTINA.md",
     "Excalidraw/PODER.md",
     "FONOLOGIA.md",
-    "Excalidraw/ORG.md",
-    "MAIN.md",
     "IMAGENS/REFERENCIAS JUIZADO DO TORCEDOR",
     "IMAGENS",
     "Excalidraw"
