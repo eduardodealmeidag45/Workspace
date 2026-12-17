@@ -1,0 +1,1 @@
+Espíritos estão metade no ponto físico e metade na mente das pessoas. Eles não conseguem existir em totalidade sem um hospedeiro. O mesmo vale para aparições, demônios e todos os tipos de criaturas. O ponto principal para destruir uma criatura espiritual é encontrar o seu hospedeiro.

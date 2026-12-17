@@ -1,1 +1,1 @@
-Espíritos estão metade no ponto físico e metade na mente das pessoas. Eles não conseguem existir em totalidade sem um hospedeiro. O mesmo vale para aparições, demônios e todos os tipos de criaturas. O ponto principal para destruir uma criatura espiritual é encontrar o seu hospedeiro.
+A recompensa de TFT está na sobrevivência. Cada board tem uma quantidade de dano máximo que consegue causar, uma quantidade de tempo máximo que consegue suportar, e uma variabilidade de resultados. Os resultados dessa variabilidade podem ser destoantes ou semelhantes.
